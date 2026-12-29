@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Local Beavr state & config
+beavr.toml
+.beavr/
+*.gguf
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
