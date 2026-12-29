@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Castor armando bloques de código" width="640">
+  <img src="Beavr_logo.jpeg" alt="Castor armando bloques de código" width="640">
 </p>
 
 <h1 align="center">Beavr</h1>
