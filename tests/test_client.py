@@ -92,3 +92,18 @@ def test_chat_connection_error_raises_llama_server_error(monkeypatch: pytest.Mon
             model="qwen3.5-4b",
             max_tokens=128,
         )
+
+
+def test_chat_sends_enable_thinking_false_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: dict = {}
+
+    def _fake_urlopen(req, timeout=120):
+        captured["payload"] = json.loads(req.data.decode("utf-8"))
+        body = json.dumps({"choices": [{"message": {"content": "Respuesta directa"}}]}).encode("utf-8")
+        return _FakeResponse([body], status=200)
+
+    monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen)
+    client = LlamaServerClient("http://127.0.0.1:8080")
+    reply = client.chat([{"role": "user", "content": "Hola"}], model="qwen3.5-4b", max_tokens=128)
+    assert reply == "Respuesta directa"
+    assert captured["payload"]["chat_template_kwargs"] == {"enable_thinking": False}

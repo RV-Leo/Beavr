@@ -56,7 +56,7 @@ flowchart LR
 
 ## 🗺️ Hoja de ruta
 
-- [ ] **v1** · Chat en la terminal
+- [x] **v1** · Chat en la terminal
 - [ ] **v2** · Modo mentor y notas de progreso
 - [ ] **v3** · Lectura y búsqueda en el proyecto
 - [ ] **v4** · Cambios con aprobación y tests

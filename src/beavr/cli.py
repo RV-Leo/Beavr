@@ -30,6 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--url", type=str, default=None, help="URL base de llama-server.")
     parser.add_argument("--model", type=str, default=None, help="Identificador del modelo.")
     parser.add_argument("--no-stream", action="store_true", help="Desactiva la salida en streaming.")
+    parser.add_argument("--think", action="store_true", help="Activa el modo thinking del modelo.")
     return parser
 
 
@@ -62,7 +63,7 @@ def handle_slash_command(command: str, config: BeavrConfig, session: ChatSession
     return True
 
 
-def run_repl(config: BeavrConfig, *, stream: bool = True) -> int:
+def run_repl(config: BeavrConfig, *, stream: bool = True, enable_thinking: bool = False) -> int:
     """Inicia el ciclo interactivo de chat en terminal."""
     client = LlamaServerClient(
         base_url=config.server.base_url,
@@ -111,19 +112,26 @@ def run_repl(config: BeavrConfig, *, stream: bool = True) -> int:
                     model=config.server.model,
                     max_tokens=config.profile.max_response_tokens,
                     temperature=config.profile.temperature,
+                    enable_thinking=enable_thinking,
                 ):
                     print(chunk, end="", flush=True)
                     chunks.append(chunk)
                 print()
                 reply = "".join(chunks)
+                if not reply:
+                    print("[Aviso] El modelo no generó texto visible (posiblemente agotó max_tokens).")
             else:
                 reply = client.chat(
                     session.messages_for_request(),
                     model=config.server.model,
                     max_tokens=config.profile.max_response_tokens,
                     temperature=config.profile.temperature,
+                    enable_thinking=enable_thinking,
                 )
-                print(reply)
+                if reply:
+                    print(reply)
+                else:
+                    print("[Aviso] El modelo no generó texto visible (posiblemente agotó max_tokens).")
             session.add_assistant_message(reply)
         except LlamaServerError as exc:
             print(f"\n[Error] {exc}")
@@ -151,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error de configuración: {exc}", file=sys.stderr)
         return 2
 
-    return run_repl(config, stream=not args.no_stream)
+    return run_repl(config, stream=not args.no_stream, enable_thinking=args.think)
 
 
 if __name__ == "__main__":

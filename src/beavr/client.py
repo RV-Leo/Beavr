@@ -43,6 +43,7 @@ class LlamaServerClient:
         model: str,
         max_tokens: int,
         temperature: float = 0.3,
+        enable_thinking: bool = False,
     ) -> str:
         """Envía una petición de chat sin streaming y devuelve el texto completo."""
         payload = {
@@ -51,6 +52,7 @@ class LlamaServerClient:
             "max_tokens": max_tokens,
             "temperature": temperature,
             "stream": False,
+            "chat_template_kwargs": {"enable_thinking": enable_thinking},
         }
         req = self._build_chat_request(payload)
         try:
@@ -69,7 +71,12 @@ class LlamaServerClient:
         choices = data.get("choices") or []
         if not choices:
             raise LlamaServerError("llama-server devolvió una respuesta sin opciones (choices).")
-        return str(choices[0].get("message", {}).get("content", ""))
+        message = choices[0].get("message") or {}
+        content = message.get("content") or ""
+        if content:
+            return str(content)
+        reasoning = message.get("reasoning_content") or ""
+        return str(reasoning)
 
     def chat_stream(
         self,
@@ -78,6 +85,7 @@ class LlamaServerClient:
         model: str,
         max_tokens: int,
         temperature: float = 0.3,
+        enable_thinking: bool = False,
     ) -> Iterator[str]:
         """Envía una petición de chat en streaming (SSE) y produce fragmentos de texto."""
         payload = {
@@ -86,6 +94,7 @@ class LlamaServerClient:
             "max_tokens": max_tokens,
             "temperature": temperature,
             "stream": True,
+            "chat_template_kwargs": {"enable_thinking": enable_thinking},
         }
         req = self._build_chat_request(payload)
         try:
